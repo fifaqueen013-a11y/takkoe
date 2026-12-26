@@ -1,4 +1,4 @@
-# Zet kerst-hunt en custom-kleding in je txAdmin ESX-server
+# Zet kerst-hunt, custom-kleding en admin-items in je txAdmin ESX-server
 param([string]$InstallDir = 'C:\FXServer')
 
 $ErrorActionPreference = 'Stop'
@@ -30,7 +30,7 @@ Write-Host "Server: $serverData"
 $cfgText = [IO.File]::ReadAllText($cfg.FullName)
 $added = @()
 
-foreach ($name in @('kerst-hunt', 'custom-kleding')) {
+foreach ($name in @('kerst-hunt', 'custom-kleding', 'admin-items')) {
     $src = Join-Path $Root $name
     if (-not (Test-Path $src)) { continue }
 
@@ -43,7 +43,7 @@ foreach ($name in @('kerst-hunt', 'custom-kleding')) {
 }
 
 if ($added.Count -gt 0) {
-    $cfgText = $cfgText.TrimEnd() + "`r`n`r`n# Kerst scripts`r`n" + ($added -join "`r`n") + "`r`n"
+    $cfgText = $cfgText.TrimEnd() + "`r`n`r`n# Eigen scripts`r`n" + ($added -join "`r`n") + "`r`n"
     [IO.File]::WriteAllText($cfg.FullName, $cfgText, $Utf8NoBom)
     Write-Host 'server.cfg bijgewerkt.' -ForegroundColor Green
 }

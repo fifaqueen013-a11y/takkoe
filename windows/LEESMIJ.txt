@@ -20,7 +20,7 @@ Je hebt nodig: GTA V + FiveM op je pc, en een (gratis) Cfx.re account.
 3. Zet de kerstscripts erin
    - Stop de server in txAdmin.
    - Dubbelklik op installeer-scripts.bat
-     (kopieert kerst-hunt en custom-kleding en zet ze in server.cfg)
+     (kopieert kerst-hunt, custom-kleding en admin-items en zet ze in server.cfg)
    - Start de server weer in txAdmin.
 
 4. Verbinden
@@ -30,4 +30,9 @@ Je hebt nodig: GTA V + FiveM op je pc, en een (gratis) Cfx.re account.
    - In txAdmin: Players, klik op jezelf, en geef jezelf de groep admin.
      Of in het txAdmin Live Console: setgroup [jouw id] admin
 
-Volgende keer: dubbelklik gewoon weer op start-server.bat.
+6. Items geven
+   - In de chat:  /giveitem me repairkit 1
+   - Of in F8:    giveitem me repairkit 1
+   - Werkt pas als je admin bent (stap 5).
+
+Volgende keer: dubbelklik gewoon weer op start-server.bat.
