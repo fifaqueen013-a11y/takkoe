@@ -1,0 +1,33 @@
+LOKALE FIVEM ESX SERVER - STAPPENPLAN
+=====================================
+
+Je hebt nodig: GTA V + FiveM op je pc, en een (gratis) Cfx.re account.
+
+1. Dubbelklik op start-server.bat
+   - Downloadt de server naar C:\FXServer en start hem.
+   - Geen database gevonden? Het script biedt aan MariaDB te installeren.
+     Kies dan een root-wachtwoord en schrijf het op.
+   - Sta de Windows Firewall-melding toe.
+
+2. txAdmin opent in je browser (http://localhost:40120)
+   - Voer de PIN in die in het zwarte venster staat.
+   - Log in met je Cfx.re account en maak een admin-wachtwoord.
+   - Kies "Popular Recipes" en dan "ESX Legacy".
+   - License key: maak er gratis een op https://portal.cfx.re (Server Registration).
+   - Database: host localhost, user root, het wachtwoord van stap 1.
+   - Klik op Run Recipe en wacht tot het klaar is. Start daarna de server.
+
+3. Zet de kerstscripts erin
+   - Stop de server in txAdmin.
+   - Dubbelklik op installeer-scripts.bat
+     (kopieert kerst-hunt en custom-kleding en zet ze in server.cfg)
+   - Start de server weer in txAdmin.
+
+4. Verbinden
+   - Open FiveM, druk F8 en typ:  connect localhost
+
+5. Admin worden (voor /kersttp, /kerstdebug, ...)
+   - In txAdmin: Players, klik op jezelf, en geef jezelf de groep admin.
+     Of in het txAdmin Live Console: setgroup [jouw id] admin
+
+Volgende keer: dubbelklik gewoon weer op start-server.bat.
