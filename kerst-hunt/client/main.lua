@@ -72,6 +72,14 @@ local function spawnSanta(point)
     end
 end
 
+local function drawMarker(point)
+    local c = point.santa.coords
+    local ground = Config.CoordsZijnSpelerPositie and (c.z - 1.0) or c.z
+    local z = ground + 2.3 * point.scale + math.sin(GetGameTimer() / 400) * 0.15
+    DrawMarker(2, c.x, c.y, z, 0.0, 0.0, 0.0, 180.0, 0.0, 0.0,
+        0.35 * point.scale, 0.35 * point.scale, 0.35 * point.scale, 220, 30, 30, 200, false, true, 2, false, nil, nil, false)
+end
+
 local function applyScale(point)
     local s, m, p = point.scale, point.matrix, point.matrixPos
     SetEntityMatrix(point.ped,
@@ -169,6 +177,7 @@ local function createPoint(santa)
     function point:nearby()
         if not self.ped then return end
         if self.matrix then applyScale(self) end
+        if Config.Markering then drawMarker(self) end
 
         local id = self.santa.id
         local canClaim = not busy and not isClaimed(id) and self.currentDistance <= size.bereik
@@ -392,6 +401,14 @@ AddEventHandler('onResourceStop', function(resource)
     if resource ~= GetCurrentResourceName() then return end
     clearAll()
     if debugBlips then for _, blip in ipairs(debugBlips) do RemoveBlip(blip) end end
+end)
+
+-- Zorg dat het kerstman-model (en het reservemodel) nooit als gewone voorbijganger rondloopt
+CreateThread(function()
+    for _, name in ipairs({ Config.Model, Config.ReserveModel }) do
+        local hash = joaat(name)
+        if IsModelInCdimage(hash) then SetPedModelIsSuppressed(hash, true) end
+    end
 end)
 
 -- Bij (her)starten van de resource terwijl je al in de server zit

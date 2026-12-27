@@ -36,6 +36,10 @@ Config.Webhook = ''
 Config.Model = 'santaclaus'
 Config.ReserveModel = 'a_m_o_genstreet_01'
 
+-- Rode pijl boven elke event-kerstman, zodat je hem niet verwart met gewone voorbijgangers.
+-- Vooral nodig als je (nog) geen kerstman-addon ped hebt.
+Config.Markering = true
+
 -- Animatie/scenario van de kerstman (nil = stilstaan)
 Config.Scenario = 'WORLD_HUMAN_STAND_IMPATIENT'
 
