@@ -25,3 +25,7 @@ dependencies {
     'ox_lib',
     'oxmysql',
 }
+
+-- Kerstman addon ped (bestanden staan in stream/)
+files { 'peds.meta' }
+data_file 'PED_METADATA_FILE' 'peds.meta'
