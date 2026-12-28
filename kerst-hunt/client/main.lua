@@ -410,7 +410,7 @@ RegisterCommand('kerstcheck', function()
     end
     local model = IsModelInCdimage(joaat(Config.Model)) and Config.Model or (Config.ReserveModel .. ' (reserve, ' .. Config.Model .. ' bestaat niet)')
     local regels = {
-        ('Event actief: %s'):format(data.active and 'JA' or 'NEE (datums voorbij? zet testModus = true)'),
+        ('Event actief: %s'):format(data.active and 'JA' or 'NEE (zet altijdAan = true in config.lua)'),
         ('Kerstmannen geladen: %d, nu zichtbaar: %d'):format(aantal, gespawnd),
         ('Model: %s'):format(model),
         dichtstbij and ('Dichtstbijzijnde: #%d (%s) op %.0f meter'):format(dichtstbij, SantaById[dichtstbij].gebied, afstand) or 'Geen kerstmannen geladen',

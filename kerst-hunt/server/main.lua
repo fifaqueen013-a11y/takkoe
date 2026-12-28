@@ -67,7 +67,7 @@ for _, santa in ipairs(Config.Kerstmannen) do
 end
 
 local function isEventActive()
-    if Config.Event.testModus then return true end
+    if Config.Event.altijdAan then return true end
     local now = os.time()
     return now >= eventStart and now < eventEinde
 end
@@ -408,7 +408,7 @@ CreateThread(function()
     Wait(2000)
     print(('[kerst-hunt] Event %s | %d kerstmannen | start %s, einde %s | servertijd nu %s%s'):format(
         isEventActive() and '^2ACTIEF^7' or '^1NIET ACTIEF^7', TotaalSantas, Config.Event.start, Config.Event.einde,
-        os.date('%Y-%m-%d %H:%M'), Config.Event.testModus and ' | testModus AAN' or ''))
+        os.date('%Y-%m-%d %H:%M'), Config.Event.altijdAan and ' | altijdAan' or ''))
 end)
 
 AddEventHandler('playerDropped', function()

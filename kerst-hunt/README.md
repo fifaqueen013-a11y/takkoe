@@ -42,7 +42,7 @@ Een kerstevent waarbij kerstmannen over de hele map verstopt staan. Iedere spele
 | `/kerstdebug` | Laat blips van alle kerstmannen zien, alleen voor jou |
 
 ## Testen
-Zet `Config.Event.testModus = true` om het event buiten de datums te testen. Gebruik dan `/kerstdebug` en `/kersttp 1` en zet de waarde daarna terug op `false`.
+Zet `Config.Event.altijdAan = true` om het event buiten de datums te testen. Gebruik dan `/kerstdebug` en `/kersttp 1` en zet de waarde daarna terug op `false`.
 
 ## Titel koppelen
 Wie alles vindt, triggert dit server-event. Koppel daar je eigen titel- of badgesysteem aan:

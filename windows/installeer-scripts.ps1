@@ -48,18 +48,6 @@ if ($added.Count -gt 0) {
     Write-Host 'server.cfg bijgewerkt.' -ForegroundColor Green
 }
 
-$kerstConfig = Join-Path $dest 'kerst-hunt\config.lua'
-if (Test-Path $kerstConfig) {
-    $answer = Read-Host 'Kerstmannen altijd laten verschijnen (testmodus, nodig nu de datums voorbij zijn)? (J/N)'
-    $text = [IO.File]::ReadAllText($kerstConfig)
-    if ($answer -match '^[jJyY]') {
-        $text = $text -replace 'testModus = false', 'testModus = true'
-    } else {
-        $text = $text -replace 'testModus = true', 'testModus = false'
-    }
-    [IO.File]::WriteAllText($kerstConfig, $text, $Utf8NoBom)
-}
-
 Write-Host ''
 Write-Host 'Klaar! Herstart de server in txAdmin en verbind in FiveM met F8: connect localhost' -ForegroundColor Cyan
 Write-Host 'Maak jezelf admin in txAdmin (Players > jouw naam > Set group admin) voor de /kerst commands.'

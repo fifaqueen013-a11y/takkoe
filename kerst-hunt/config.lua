@@ -8,9 +8,9 @@ Config = {}
 Config.Event = {
     start = '2026-12-23 00:00',
     einde = '2026-12-27 00:00',
-    -- true = event altijd actief, ongeacht de datums. Staat aan omdat de datums hierboven voorbij zijn.
-    -- Zet op false als je het event later met nieuwe datums live zet!
-    testModus = true,
+    -- true = kerstmannen staan ALTIJD aan, de datums hierboven worden genegeerd.
+    -- false = alleen tussen start en einde.
+    altijdAan = true,
 }
 
 -- 'persoonlijk' = iedere speler kan iedere kerstman 1x claimen (aanbevolen)
