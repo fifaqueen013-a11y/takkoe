@@ -33,9 +33,12 @@ Config.Webhook = ''
 ---------------------------------------------------------------------
 -- KERSTMAN MODEL
 ---------------------------------------------------------------------
--- Zet hier de naam van jullie kerstman-ped (addon ped). GTA heeft zelf geen kerstman-ped.
--- Bestaat het model niet, dan wordt Config.ReserveModel gebruikt (en zie je een waarschuwing in F8).
-Config.Model = 'santaclaus'
+-- Naam van de kerstman-ped. GTA heeft ZELF GEEN kerstman: je hebt een addon ped nodig.
+-- Zet de bestanden van de addon ped in de map kerst-hunt/stream (zie README) en zet de modelnaam hieronder.
+-- Bestaat het model niet, dan wordt Config.ReserveModel gebruikt (een gewone oude man).
+-- Je mag meerdere namen opgeven: de eerste die bestaat wordt gebruikt.
+-- Sleep de addon-bestanden in kerst-hunt/stream en zet hier de bestandsnaam (zonder .ydd/.yft) bij als die er niet tussen staat.
+Config.Model = { 'santaclaus', 'santa_claus', 'santa', 'Santa', 'SantaClaus', 'hitmansanta', 'papanoel' }
 Config.ReserveModel = 'a_m_o_genstreet_01'
 
 -- Rode pijl boven elke event-kerstman, zodat je hem niet verwart met gewone voorbijgangers.
@@ -47,6 +50,10 @@ Config.Scenario = 'WORLD_HUMAN_STAND_IMPATIENT'
 
 -- De coords hieronder zijn speler-posities (zoals /coords ze geeft): de kerstman wordt 1.0 lager op de grond gezet.
 Config.CoordsZijnSpelerPositie = true
+
+-- Kerstmannen echt groter/kleiner maken volgens hun grootte (klein/groot/mega).
+-- false = alle kerstmannen normaal formaat (grootte bepaalt dan alleen de kansen en zichtafstand).
+Config.Vergroten = true
 
 -- Hoe lang het uitpakken duurt (ms)
 Config.UitpakTijd = 4000

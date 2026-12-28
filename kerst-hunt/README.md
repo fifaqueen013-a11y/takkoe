@@ -32,6 +32,25 @@ Een kerstevent waarbij kerstmannen over de hele map verstopt staan. Iedere spele
 | Anti-cheat | De server controleert de afstand en de database voorkomt dubbel claimen |
 | Discord logs | Vul `Config.Webhook` in |
 
+## Kerstman-model (belangrijk!)
+GTA heeft zelf geen kerstman. Zonder addon ped zie je een gewone oude man (`Config.ReserveModel`).
+
+1. Download een **Santa Claus add-on ped**, bijvoorbeeld [Santa Claus [Add-On Ped]](https://www.gta5-mods.com/player/santa-claus) of [Hitman Santa Claus [Add-On Ped]](https://www.gta5-mods.com/player/hitman-santa-claus-add-on-ped).
+2. Zet de modelbestanden (`.ydd`, `.yft`, `.ymt`, `.ytd`) in de map `kerst-hunt/stream/`.
+3. Zit er een `peds.meta` bij? Zet die in `kerst-hunt/` en voeg dit toe aan `fxmanifest.lua`:
+   ```lua
+   files { 'peds.meta' }
+   data_file 'PED_METADATA_FILE' 'peds.meta'
+   ```
+4. Het script probeert zelf bekende namen (`santaclaus`, `santa`, ...). Heet het bestand anders, bijv. `kerstman.ydd`? Zet die naam dan vooraan in de lijst:
+   ```lua
+   Config.Model = { 'kerstman', 'santaclaus', 'santa' }
+   ```
+5. Herstart de server.
+
+## Zweven of door de grond?
+Het script zoekt zelf de grond onder elke kerstman. Staat een grote of mega kerstman toch niet goed, zet dan `Config.Vergroten = false`: dan hebben alle kerstmannen normaal formaat.
+
 ## Admin commands (ESX-groep admin/superadmin)
 | Command | Wat het doet |
 |---|---|

@@ -20,16 +20,36 @@ local function hideTextUi(id)
     end
 end
 
+local function resolveModel(models)
+    if type(models) ~= 'table' then models = { models } end
+    for _, name in ipairs(models) do
+        if IsModelInCdimage(joaat(name)) and IsModelAPed(joaat(name)) then return name end
+    end
+end
+
 local function getModel(santa)
-    local model = santa.model or Config.Model
-    if not IsModelInCdimage(joaat(model)) then
+    local name = resolveModel(santa.model or Config.Model)
+    if not name then
         if not warnedModel then
             warnedModel = true
-            print(('[kerst-hunt] Model "%s" bestaat niet, %s wordt gebruikt. Pas Config.Model aan.'):format(model, Config.ReserveModel))
+            print(('[kerst-hunt] Geen kerstman-model gevonden, %s wordt gebruikt. Zet de addon ped in kerst-hunt/stream.'):format(Config.ReserveModel))
         end
-        model = Config.ReserveModel
+        name = Config.ReserveModel
     end
-    return joaat(model)
+    return joaat(name)
+end
+
+-- Zoek de echte grond onder de kerstman (dak, galerij, perron, ...)
+local function findGround(c)
+    local fallback = Config.CoordsZijnSpelerPositie and (c.z - 1.0) or c.z
+    RequestCollisionAtCoord(c.x, c.y, c.z)
+    for _ = 1, 20 do
+        local found, z = GetGroundZFor_3dCoord(c.x, c.y, c.z + 0.5, false)
+        -- Alleen accepteren als de grond dicht bij de opgegeven hoogte ligt
+        if found and math.abs(z - fallback) < 3.0 then return z end
+        Wait(50)
+    end
+    return fallback
 end
 
 local function spawnSanta(point)
@@ -45,42 +65,56 @@ local function spawnSanta(point)
     end
 
     local c = santa.coords
-    local ground = Config.CoordsZijnSpelerPositie and (c.z - 1.0) or c.z
+    local ground = findGround(c)
+    if point.removed or point.ped then
+        SetModelAsNoLongerNeeded(model)
+        return
+    end
+
     local ped = CreatePed(4, model, c.x, c.y, ground, c.w, false, true)
     SetModelAsNoLongerNeeded(model)
 
     SetEntityHeading(ped, c.w)
-    FreezeEntityPosition(ped, true)
     SetEntityInvincible(ped, true)
     SetEntityCanBeDamaged(ped, false)
     SetBlockingOfNonTemporaryEvents(ped, true)
     SetPedCanRagdoll(ped, false)
     SetPedDiesWhenInjured(ped, false)
     SetPedCanBeTargetted(ped, false)
+
+    -- Precies met de voeten op de grond zetten (werkt voor elk model)
+    SetEntityCoordsNoOffset(ped, c.x, c.y, ground + 1.0, false, false, false)
+    Wait(0)
+    local feet = GetPedBoneCoords(ped, 0x3779, 0.0, 0.0, 0.0) -- SKEL_L_Foot
+    local feetOffset = GetEntityCoords(ped).z - feet.z + 0.08 -- afstand van ped-midden tot zool
+    if feetOffset < 0.5 or feetOffset > 1.5 then feetOffset = 1.0 end
+    SetEntityCoordsNoOffset(ped, c.x, c.y, ground + feetOffset, false, false, false)
+    FreezeEntityPosition(ped, true)
+
     if Config.Scenario then TaskStartScenarioInPlace(ped, Config.Scenario, 0, true) end
 
     point.ped = ped
-    point.scale = size.schaal
+    point.scale = Config.Vergroten and size.schaal or 1.0
+    point.ground = ground
 
-    if size.schaal ~= 1.0 then
+    if point.scale ~= 1.0 then
         -- Collision schaalt niet mee, dus uitzetten zodat spelers niet tegen een onzichtbare ped lopen
         SetEntityCollision(ped, false, false)
-        -- Richting zelf uitrekenen uit de heading (niet afhankelijk van wat GetEntityMatrix teruggeeft)
+        -- Richting uitrekenen uit de heading
         local h = math.rad(c.w)
         point.matrix = {
             vec3(-math.sin(h), math.cos(h), 0.0), -- forward
             vec3(math.cos(h), math.sin(h), 0.0),  -- right
             vec3(0.0, 0.0, 1.0),                  -- up
         }
-        -- Ped-origin zit ~1m boven de voeten: zorg dat de voeten op de grond blijven
-        point.matrixPos = vec3(c.x, c.y, ground + 1.0 * size.schaal)
+        -- Voeten blijven op de grond als de kerstman groter of kleiner wordt
+        point.matrixPos = vec3(c.x, c.y, ground + feetOffset * point.scale)
     end
 end
 
 local function drawMarker(point)
     local c = point.santa.coords
-    local ground = Config.CoordsZijnSpelerPositie and (c.z - 1.0) or c.z
-    local z = ground + 2.3 * point.scale + math.sin(GetGameTimer() / 400) * 0.15
+    local z = point.ground + 2.3 * point.scale + math.sin(GetGameTimer() / 400) * 0.15
     DrawMarker(2, c.x, c.y, z, 0.0, 0.0, 0.0, 180.0, 0.0, 0.0,
         0.35 * point.scale, 0.35 * point.scale, 0.35 * point.scale, 220, 30, 30, 200, false, true, 2, false, nil, nil, false)
 end
@@ -408,7 +442,7 @@ RegisterCommand('kerstcheck', function()
         local d = #(pos - point.santa.coords.xyz)
         if d < afstand then dichtstbij, afstand = id, d end
     end
-    local model = IsModelInCdimage(joaat(Config.Model)) and Config.Model or (Config.ReserveModel .. ' (reserve, ' .. Config.Model .. ' bestaat niet)')
+    local model = resolveModel(Config.Model) or (Config.ReserveModel .. ' (reserve: geen kerstman-addon gevonden)')
     local regels = {
         ('Event actief: %s'):format(data.active and 'JA' or 'NEE (zet altijdAan = true in config.lua)'),
         ('Kerstmannen geladen: %d, nu zichtbaar: %d'):format(aantal, gespawnd),
@@ -432,7 +466,9 @@ end)
 
 -- Zorg dat het kerstman-model (en het reservemodel) nooit als gewone voorbijganger rondloopt
 CreateThread(function()
-    for _, name in ipairs({ Config.Model, Config.ReserveModel }) do
+    local names = type(Config.Model) == 'table' and { table.unpack(Config.Model) } or { Config.Model }
+    names[#names + 1] = Config.ReserveModel
+    for _, name in ipairs(names) do
         local hash = joaat(name)
         if IsModelInCdimage(hash) then SetPedModelIsSuppressed(hash, true) end
     end
