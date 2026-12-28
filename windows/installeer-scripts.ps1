@@ -50,7 +50,7 @@ if ($added.Count -gt 0) {
 
 $kerstConfig = Join-Path $dest 'kerst-hunt\config.lua'
 if (Test-Path $kerstConfig) {
-    $answer = Read-Host 'Testmodus aanzetten voor kerst-hunt (event altijd actief)? (J/N)'
+    $answer = Read-Host 'Kerstmannen altijd laten verschijnen (testmodus, nodig nu de datums voorbij zijn)? (J/N)'
     $text = [IO.File]::ReadAllText($kerstConfig)
     if ($answer -match '^[jJyY]') {
         $text = $text -replace 'testModus = false', 'testModus = true'

@@ -65,8 +65,13 @@ local function spawnSanta(point)
     if size.schaal ~= 1.0 then
         -- Collision schaalt niet mee, dus uitzetten zodat spelers niet tegen een onzichtbare ped lopen
         SetEntityCollision(ped, false, false)
-        local forward, right, up = GetEntityMatrix(ped)
-        point.matrix = { forward, right, up }
+        -- Richting zelf uitrekenen uit de heading (niet afhankelijk van wat GetEntityMatrix teruggeeft)
+        local h = math.rad(c.w)
+        point.matrix = {
+            vec3(-math.sin(h), math.cos(h), 0.0), -- forward
+            vec3(math.cos(h), math.sin(h), 0.0),  -- right
+            vec3(0.0, 0.0, 1.0),                  -- up
+        }
         -- Ped-origin zit ~1m boven de voeten: zorg dat de voeten op de grond blijven
         point.matrixPos = vec3(c.x, c.y, ground + 1.0 * size.schaal)
     end
@@ -391,6 +396,28 @@ RegisterNetEvent('esx:onPlayerLogout', function()
     clearAll()
     state = { active = false, claimed = {}, santas = {} }
 end)
+
+-- Controle: laat zien wat het script bij jou doet (F8 of chat: /kerstcheck)
+RegisterCommand('kerstcheck', function()
+    local data = lib.callback.await('kersthunt:server:getState', false) or {}
+    local pos = GetEntityCoords(PlayerPedId())
+    local aantal, gespawnd, dichtstbij, afstand = 0, 0, nil, math.huge
+    for id, point in pairs(points) do
+        aantal = aantal + 1
+        if point.ped and DoesEntityExist(point.ped) then gespawnd = gespawnd + 1 end
+        local d = #(pos - point.santa.coords.xyz)
+        if d < afstand then dichtstbij, afstand = id, d end
+    end
+    local model = IsModelInCdimage(joaat(Config.Model)) and Config.Model or (Config.ReserveModel .. ' (reserve, ' .. Config.Model .. ' bestaat niet)')
+    local regels = {
+        ('Event actief: %s'):format(data.active and 'JA' or 'NEE (datums voorbij? zet testModus = true)'),
+        ('Kerstmannen geladen: %d, nu zichtbaar: %d'):format(aantal, gespawnd),
+        ('Model: %s'):format(model),
+        dichtstbij and ('Dichtstbijzijnde: #%d (%s) op %.0f meter'):format(dichtstbij, SantaById[dichtstbij].gebied, afstand) or 'Geen kerstmannen geladen',
+    }
+    for _, r in ipairs(regels) do print('[kerst-hunt] ' .. r) end
+    lib.notify({ title = 'Kerst check', description = table.concat(regels, '\n'), duration = 15000 })
+end, false)
 
 RegisterCommand(Config.BoekCommand, openBoek, false)
 if Config.Leaderboard.command then

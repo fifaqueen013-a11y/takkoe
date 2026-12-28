@@ -45,7 +45,10 @@ end
 local function isAdmin(src)
     if src == 0 then return true end
     local xPlayer = ESX.GetPlayerFromId(src)
-    return xPlayer and Config.AdminGroepen[xPlayer.getGroup()] == true
+    if xPlayer and Config.AdminGroepen[xPlayer.getGroup()] == true then return true end
+    TriggerClientEvent('ox_lib:notify', src, { title = 'Christmas Hunt', type = 'error',
+        description = 'Geen toestemming. Maak jezelf admin: setgroup [id] admin (in de server console).' })
+    return false
 end
 
 ---------------------------------------------------------------------
@@ -400,6 +403,14 @@ CreateThread(function()
     end
 end)
 
+-- Status in de server console bij het starten
+CreateThread(function()
+    Wait(2000)
+    print(('[kerst-hunt] Event %s | %d kerstmannen | start %s, einde %s | servertijd nu %s%s'):format(
+        isEventActive() and '^2ACTIEF^7' or '^1NIET ACTIEF^7', TotaalSantas, Config.Event.start, Config.Event.einde,
+        os.date('%Y-%m-%d %H:%M'), Config.Event.testModus and ' | testModus AAN' or ''))
+end)
+
 AddEventHandler('playerDropped', function()
     cooldown[source] = nil
 end)
@@ -442,13 +453,15 @@ RegisterCommand('kerstreset', function(src, args)
 end, false)
 
 RegisterCommand('kersttp', function(src, args)
-    if src == 0 or not isAdmin(src) then return end
+    if src == 0 then return print('[kerst-hunt] Dit command werkt alleen in het spel.') end
+    if not isAdmin(src) then return end
     local santa = SantaById[tonumber(args[1] or '')]
     if not santa then return reply(src, 'Gebruik: /kersttp [id]') end
     SetEntityCoords(GetPlayerPed(src), santa.coords.x + 1.5, santa.coords.y, santa.coords.z, false, false, false, false)
 end, false)
 
 RegisterCommand('kerstdebug', function(src)
-    if src == 0 or not isAdmin(src) then return end
+    if src == 0 then return print('[kerst-hunt] Dit command werkt alleen in het spel.') end
+    if not isAdmin(src) then return end
     TriggerClientEvent('kersthunt:client:toggleDebug', src)
 end, false)
