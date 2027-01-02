@@ -30,7 +30,7 @@ Write-Host "Server: $serverData"
 $cfgText = [IO.File]::ReadAllText($cfg.FullName)
 $added = @()
 
-foreach ($name in @('kerst-hunt', 'custom-kleding', 'admin-items')) {
+foreach ($name in @('kerst-hunt', 'custom-kleding', 'admin-items', 'jumpscare')) {
     $src = Join-Path $Root $name
     if (-not (Test-Path $src)) { continue }
 

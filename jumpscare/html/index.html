@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  #scare { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000; }
+  #scare.aan { display: flex; }
+  #scare img, #scare svg { height: 100vh; max-width: 100vw; object-fit: cover; animation: zoom .35s cubic-bezier(.2, 1.6, .4, 1) forwards, tril .08s linear infinite; }
+  #scare::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,.9) 100%); pointer-events: none; }
+  @keyframes zoom { from { transform: scale(.2); } to { transform: scale(1.15); } }
+  @keyframes tril { 0% { translate: 0 0; } 25% { translate: 6px -4px; } 50% { translate: -5px 5px; } 75% { translate: 4px 3px; } 100% { translate: 0 0; } }
+</style>
+</head>
+<body>
+<div id="scare"></div>
+
+<template id="gezicht">
+  <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="huid" cx="50%" cy="40%" r="60%">
+        <stop offset="0" stop-color="#d9d4c7"/><stop offset=".6" stop-color="#8f897a"/><stop offset="1" stop-color="#2a2722"/>
+      </radialGradient>
+      <radialGradient id="oog" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#fff"/><stop offset=".15" stop-color="#ff2a2a"/><stop offset=".45" stop-color="#300"/><stop offset="1" stop-color="#000"/>
+      </radialGradient>
+    </defs>
+    <rect width="400" height="500" fill="#000"/>
+    <path d="M200 30 C320 30 370 140 360 250 C350 360 300 470 200 480 C100 470 50 360 40 250 C30 140 80 30 200 30Z" fill="url(#huid)"/>
+    <path d="M85 150 C120 120 170 135 180 165 M315 150 C280 120 230 135 220 165" stroke="#1a1714" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <ellipse cx="135" cy="210" rx="52" ry="62" fill="#000"/>
+    <ellipse cx="265" cy="210" rx="52" ry="62" fill="#000"/>
+    <circle cx="140" cy="215" r="18" fill="url(#oog)"/>
+    <circle cx="260" cy="215" r="18" fill="url(#oog)"/>
+    <path d="M190 260 L200 300 L210 260" fill="#2a2520"/>
+    <path d="M95 330 C130 310 270 310 305 330 C300 420 250 460 200 460 C150 460 100 420 95 330Z" fill="#0a0000"/>
+    <path d="M105 335 L120 370 L135 333 L150 380 L165 331 L180 385 L195 330 L210 385 L225 331 L240 380 L255 333 L270 370 L285 335 L295 340
+             M112 430 L128 400 L145 440 L162 402 L180 448 L200 404 L220 448 L238 402 L255 440 L272 400 L288 430" fill="#e8e2cf" stroke="#5a0000" stroke-width="2"/>
+    <path d="M150 90 L165 140 M260 70 L245 130 M60 260 L95 280 M340 270 L305 290" stroke="#3b0a0a" stroke-width="4"/>
+  </svg>
+</template>
+
+<script>
+  const scare = document.getElementById('scare');
+  let ctx = null, nodes = [], audio = null;
+
+  // Ingebouwde schreeuw: ruis + gillende toon, gemaakt met WebAudio (geen bestand nodig)
+  function schreeuw(volume, duur) {
+    ctx = ctx || new AudioContext();
+    const t = ctx.currentTime, d = duur / 1000;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    gain.connect(ctx.destination);
+
+    const buf = ctx.createBuffer(1, ctx.sampleRate * d, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const ruis = ctx.createBufferSource(); ruis.buffer = buf;
+    const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 2500; filter.Q.value = 0.8;
+    ruis.connect(filter).connect(gain);
+
+    const osc = ctx.createOscillator(); osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(900, t);
+    osc.frequency.exponentialRampToValueAtTime(1800, t + 0.15);
+    osc.frequency.exponentialRampToValueAtTime(700, t + d);
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 28;
+    const lfoGain = ctx.createGain(); lfoGain.gain.value = 120;
+    lfo.connect(lfoGain).connect(osc.frequency);
+    const oscGain = ctx.createGain(); oscGain.gain.value = 0.5;
+    osc.connect(oscGain).connect(gain);
+
+    [ruis, osc, lfo].forEach(n => { n.start(t); n.stop(t + d); });
+    nodes = [ruis, osc, lfo];
+  }
+
+  function start(o) {
+    scare.innerHTML = '';
+    if (o.afbeelding) {
+      const img = document.createElement('img');
+      img.src = o.afbeelding;
+      img.onerror = () => { scare.innerHTML = ''; scare.appendChild(document.getElementById('gezicht').content.cloneNode(true)); };
+      scare.appendChild(img);
+    } else {
+      scare.appendChild(document.getElementById('gezicht').content.cloneNode(true));
+    }
+    scare.classList.add('aan');
+
+    if (o.geluid) {
+      audio = new Audio(o.geluid);
+      audio.volume = o.volume;
+      audio.play().catch(() => schreeuw(o.volume, o.duur));
+    } else {
+      schreeuw(o.volume, o.duur);
+    }
+  }
+
+  function stop() {
+    scare.classList.remove('aan');
+    scare.innerHTML = '';
+    nodes.forEach(n => { try { n.stop(); } catch (e) {} });
+    nodes = [];
+    if (audio) { audio.pause(); audio = null; }
+  }
+
+  window.addEventListener('message', e => {
+    if (e.data.action === 'start') start(e.data.opts);
+    if (e.data.action === 'stop') stop();
+  });
+</script>
+</body>
+</html>
